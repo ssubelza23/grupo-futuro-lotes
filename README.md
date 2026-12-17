@@ -13,6 +13,10 @@ mapa interactivo para elegir el terreno, gestión de usuarios y autenticación.
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white)
 
+### 🎥 Demo
+
+▶️ **[Ver la plataforma en acción (video)](https://www.youtube.com/shorts/WN9NjOKCOIs)** — el mapa interactivo con los lotes dibujados sobre el plano real.
+
 ---
 
 > ℹ️ **Sobre este repositorio.** Es una **versión pública y limpia** del proyecto,
