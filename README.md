@@ -8,6 +8,8 @@ mapa interactivo para elegir el terreno, gestión de usuarios y autenticación.
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![PostGIS](https://img.shields.io/badge/PostGIS-008bb9?logo=postgresql&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?logo=leaflet&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white)
 
@@ -24,7 +26,9 @@ mapa interactivo para elegir el terreno, gestión de usuarios y autenticación.
 
 - **Catálogo de emprendimientos**: proyectos → manzanas → lotes, con su estado
   (disponible / reservado / vendido).
-- **Mapa interactivo**: el cliente ve el loteo y selecciona un lote sobre el plano.
+- **Mapa interactivo georreferenciado**: cada proyecto, manzana, lote y calle se
+  dibuja sobre el mapa real a partir de su **geometría guardada en PostGIS**. El
+  cliente ve el loteo a escala y selecciona su lote sobre el plano.
 - **Gestión de usuarios y roles**: alta de usuarios, panel de administración.
 - **Autenticación con JWT**: login, registro y **recuperación de contraseña por
   email** (forgot / reset password con token).
@@ -63,6 +67,25 @@ Cada servicio sigue un patrón **MVC** (`config` / `models` / `controllers` /
 `routes` / `services`), con `middleware` de autenticación en el servicio de
 usuarios.
 
+## Datos geoespaciales (PostGIS)
+
+El plano no son imágenes: cada entidad del loteo se guarda como **geometría real**
+en **PostGIS** (extensión espacial de PostgreSQL) y se dibuja a escala sobre el mapa.
+
+- **Tipos de geometría** (SRID **4326 / WGS84**): `geometry(Polygon, 4326)` para
+  proyectos, manzanas y lotes; `geometry(LineString, 4326)` para las calles.
+  Ver el esquema en [map-services/init.sql](map-services/init.sql).
+- **Funciones espaciales** usadas en los controladores:
+  - `ST_AsGeoJSON` — la base devuelve la geometría como GeoJSON, listo para el mapa.
+  - `ST_GeomFromGeoJSON` + `ST_SetSRID` — al crear/editar, el polígono dibujado en
+    el navegador se guarda como geometría con su sistema de coordenadas.
+  - `ST_Transform` — reproyecta la geometría al sistema del mapa.
+- **Render:** el frontend usa **Leaflet / react-leaflet** para pintar los polígonos
+  (manzanas y lotes) y las polilíneas (calles) a partir de ese GeoJSON.
+
+Flujo completo: *dibujo en el mapa → GeoJSON → PostGIS (geometría) → GeoJSON →
+polígono en Leaflet*.
+
 ## CI/CD
 
 Pipeline de despliegue automático con **GitHub Actions**
@@ -73,8 +96,8 @@ servidor **DigitalOcean** por SSH. Todas las credenciales se leen de
 
 ## Stack
 
-- **Frontend:** React, React Router, Axios
-- **Backend:** Node.js, Express, JWT, PostgreSQL (`pg`)
+- **Frontend:** React, React Router, Axios, **Leaflet / react-leaflet**
+- **Backend:** Node.js, Express, JWT, PostgreSQL + **PostGIS** (`pg`)
 - **Infra:** Docker, Docker Compose, Nginx
 - **CI/CD:** GitHub Actions → Docker Hub → DigitalOcean
 
